@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VIP视频解析</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#111;
+    color:#fff;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+.container{
+    width:100%;
+    max-width:1000px;
+    margin:auto;
+    padding:15px;
+}
+
+.title{
+    text-align:center;
+    font-size:28px;
+    font-weight:bold;
+    margin:20px 0;
+}
+
+.search-box{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.search-box input{
+    width:100%;
+    height:50px;
+    border:none;
+    border-radius:10px;
+    padding:0 15px;
+    font-size:16px;
+    background:#222;
+    color:#fff;
+    outline:none;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+}
+
+button{
+    height:45px;
+    border:none;
+    border-radius:10px;
+    background:#2b7cff;
+    color:#fff;
+    font-size:15px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+button:active{
+    transform:scale(.97);
+}
+
+.tools{
+    margin-top:10px;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+}
+
+iframe{
+    width:100%;
+    height:75vh;
+    border:none;
+    border-radius:12px;
+    background:#000;
+    margin-top:20px;
+}
+
+.status{
+    margin-top:15px;
+    text-align:center;
+    color:#aaa;
+    font-size:14px;
+}
+
+.tip{
+    margin-top:10px;
+    color:#666;
+    font-size:13px;
+    text-align:center;
+    line-height:1.6;
+}
+
+@media(max-width:600px){
+
+    .buttons{
+        grid-template-columns:1fr;
+    }
+
+    .tools{
+        grid-template-columns:1fr;
+    }
+
+    iframe{
+        height:65vh;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="title">
+        VIP视频解析
+    </div>
+
+    <div class="search-box">
+
+        <input
+            type="text"
+            id="url"
+            placeholder="请输入视频链接（腾讯、爱奇艺、优酷、芒果等）"
+        >
+
+        <div class="buttons">
+            <button onclick="play(0)">线路1</button>
+            <button onclick="play(1)">线路2</button>
+            <button onclick="play(2)">线路3</button>
+        </div>
+
+        <div class="tools">
+            <button onclick="openNew()">新窗口播放</button>
+            <button onclick="copyUrl()">复制链接</button>
+            <button onclick="checkApis()">检测线路</button>
+            <button onclick="clearAll()">清空</button>
+        </div>
+
+    </div>
+
+    <iframe
+        id="player"
+        allowfullscreen
+        allow="fullscreen"
+        referrerpolicy="no-referrer"
+    ></iframe>
+
+    <div class="status" id="status">
+        等待输入视频地址...
+    </div>
+
+    <div class="tip">
+        部分解析接口可能失效或带广告，若无法播放请切换线路<br>
+        手机端推荐使用“新窗口播放”
+    </div>
+
+</div>
+
+<script>
+
+/*
+========================================
+解析接口
+========================================
+*/
+
+const apis = [
+
+    // 稳定接口
+    "https://im1907.top/?jx=",
+
+    // 备用接口
+    "https://jx.playerjy.com/?url=",
+
+    // 再备用
+    atob("aHR0cHM6Ly93d3cucGxheW0zdTguY24vamlleGkucGhwP3VybD0=")
+];
+
+
+/*
+========================================
+DOM
+========================================
+*/
+
+const input = document.getElementById("url");
+const player = document.getElementById("player");
+const statusBox = document.getElementById("status");
+
+
+/*
+========================================
+播放
+========================================
+*/
+
+function play(index){
+
+    const videoUrl = input.value.trim();
+
+    if(!videoUrl){
+
+        alert("请输入视频链接");
+        return;
+    }
+
+    const api = apis[index];
+
+    const finalUrl = api + encodeURIComponent(videoUrl);
+
+    player.src = finalUrl;
+
+    statusBox.innerText =
+        "正在使用线路 " + (index + 1) + " 解析...";
+}
+
+
+/*
+========================================
+新窗口打开
+========================================
+*/
+
+function openNew(){
+
+    const videoUrl = input.value.trim();
+
+    if(!videoUrl){
+
+        alert("请输入视频链接");
+        return;
+    }
+
+    const finalUrl =
+        apis[0] + encodeURIComponent(videoUrl);
+
+    window.open(finalUrl);
+}
+
+
+/*
+========================================
+复制
+========================================
+*/
+
+async function copyUrl(){
+
+    const text = input.value.trim();
+
+    if(!text){
+
+        alert("没有可复制内容");
+        return;
+    }
+
+    try{
+
+        await navigator.clipboard.writeText(text);
+
+        alert("复制成功");
+
+    }catch(e){
+
+        alert("复制失败");
+    }
+}
+
+
+/*
+========================================
+清空
+========================================
+*/
+
+function clearAll(){
+
+    input.value = "";
+    player.src = "";
+
+    statusBox.innerText =
+        "已清空";
+}
+
+
+/*
+========================================
+回车快捷播放
+========================================
+*/
+
+input.addEventListener("keyup", function(e){
+
+    if(e.key === "Enter"){
+
+        play(0);
+    }
+});
+
+
+/*
+========================================
+Esc 清空
+========================================
+*/
+
+document.addEventListener("keyup", function(e){
+
+    if(e.key === "Escape"){
+
+        clearAll();
+    }
+});
+
+
+/*
+========================================
+自动检测接口
+========================================
+*/
+
+async function checkApis(){
+
+    statusBox.innerText =
+        "正在检测线路可用性...";
+
+    let result = [];
+
+    for(let i = 0; i < apis.length; i++){
+
+        try{
+
+            const response =
+                await fetch(apis[i], {
+                    method:"HEAD",
+                    mode:"no-cors"
+                });
+
+            result.push(
+                "线路" + (i + 1) + "：可能可用"
+            );
+
+        }catch(e){
+
+            result.push(
+                "线路" + (i + 1) + "：不可用"
+            );
+        }
+    }
+
+    statusBox.innerText =
+        result.join(" ｜ ");
+}
+
+
+/*
+========================================
+自动保存输入
+========================================
+*/
+
+input.addEventListener("input", () => {
+
+    localStorage.setItem(
+        "vip_video_url",
+        input.value
+    );
+});
+
+
+/*
+========================================
+恢复输入
+========================================
+*/
+
+window.onload = () => {
+
+    const saved =
+        localStorage.getItem("vip_video_url");
+
+    if(saved){
+
+        input.value = saved;
+    }
+};
+
+</script>
+
+</body>
+</html>
